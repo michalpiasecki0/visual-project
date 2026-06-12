@@ -34,10 +34,8 @@ class SIFT:
             return self._extract_opencv(image)
         return self._extract_custom(image)
 
-    def _extract_opencv(
-        self, image: np.ndarray
-    ) -> tuple[list[Keypoint], np.ndarray]:
-        detector = cv2.SIFT_create()
+    def _extract_opencv(self, image: np.ndarray) -> tuple[list[Keypoint], np.ndarray]:
+        detector = cv2.SIFT.create()
         cv_kps, descriptors = detector.detectAndCompute(image, None)
 
         if cv_kps is None or len(cv_kps) == 0:
@@ -49,9 +47,7 @@ class SIFT:
         ]
         return keypoints, descriptors
 
-    def _extract_custom(
-        self, image: np.ndarray
-    ) -> tuple[list[Keypoint], np.ndarray]:
+    def _extract_custom(self, image: np.ndarray) -> tuple[list[Keypoint], np.ndarray]:
         gaussian_pyramid, dog_pyramid = self._build_scale_space(image)
         candidates = self._detect_extrema(dog_pyramid)
         keypoints = self._localize_keypoints(candidates, dog_pyramid)

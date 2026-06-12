@@ -18,7 +18,9 @@ class BoF:
         """
         all_descriptors = np.vstack([d for d in descriptors if len(d) > 0])
 
-        kmeans = KMeans(n_clusters=self.vocab_size, random_state=self.seed, n_init="auto")
+        kmeans = KMeans(
+            n_clusters=self.vocab_size, random_state=self.seed, n_init="auto"
+        )
         kmeans.fit(all_descriptors)
 
         self.vocabulary = kmeans.cluster_centers_
@@ -38,9 +40,11 @@ class BoF:
 
         # Assign each descriptor to its nearest visual word via squared L2 distance.
         # Using the identity ||a-b||^2 = ||a||^2 + ||b||^2 - 2 a·b for efficiency.
-        desc_sq = np.sum(descriptors ** 2, axis=1, keepdims=True)        # (N, 1)
-        vocab_sq = np.sum(self.vocabulary ** 2, axis=1, keepdims=True)   # (vocab_size, 1)
-        dists = desc_sq + vocab_sq.T - 2 * (descriptors @ self.vocabulary.T)  # (N, vocab_size)
+        desc_sq = np.sum(descriptors**2, axis=1, keepdims=True)  # (N, 1)
+        vocab_sq = np.sum(self.vocabulary**2, axis=1, keepdims=True)  # (vocab_size, 1)
+        dists = (
+            desc_sq + vocab_sq.T - 2 * (descriptors @ self.vocabulary.T)
+        )  # (N, vocab_size)
         word_ids = np.argmin(dists, axis=1)
 
         histogram = np.bincount(word_ids, minlength=self.vocab_size).astype(np.float32)

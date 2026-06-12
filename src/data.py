@@ -16,7 +16,6 @@ def load_dataset(
     root: Path = DATA_ROOT,
     classes: Optional[list[str]] = None,
     train_ratio: float = 0.8,
-    max_per_class: Optional[int] = None,
     seed: int = 42,
 ) -> tuple[list[np.ndarray], list[int], list[np.ndarray], list[int], list[str]]:
     """Load images from root, split into train/test sets.
@@ -37,9 +36,6 @@ def load_dataset(
         class_dir = root / class_name
         image_paths = sorted(class_dir.glob("*.jpg"))
 
-        if max_per_class is not None:
-            image_paths = image_paths[:max_per_class]
-
         indices = np.arange(len(image_paths))
         rng.shuffle(indices)
         split = int(len(indices) * train_ratio)
@@ -47,14 +43,12 @@ def load_dataset(
 
         for idx in train_idx:
             img = cv2.imread(str(image_paths[idx]), cv2.IMREAD_GRAYSCALE)
-            if img is not None:
-                X_train.append(img)
-                y_train.append(label)
+            X_train.append(img)
+            y_train.append(label)
 
         for idx in test_idx:
             img = cv2.imread(str(image_paths[idx]), cv2.IMREAD_GRAYSCALE)
-            if img is not None:
-                X_test.append(img)
-                y_test.append(label)
+            X_test.append(img)
+            y_test.append(label)
 
     return X_train, y_train, X_test, y_test, classes
