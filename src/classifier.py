@@ -1,14 +1,18 @@
 import numpy as np
+import joblib
+from pathlib import Path
 from sklearn.svm import SVC
 from sklearn.metrics import accuracy_score, confusion_matrix
+
+from src.constants import SVM_KERNEL, SVM_C, SVM_GAMMA
 
 
 def train_svm(
     X_train: np.ndarray,
     y_train: list[int],
-    kernel: str = "rbf",
-    C: float = 1.0,
-    gamma: str = "scale",
+    kernel: str = SVM_KERNEL,
+    C: float = SVM_C,
+    gamma: str = SVM_GAMMA,
 ) -> SVC:
     """Train an SVM classifier on BoF-encoded training features.
 
@@ -36,3 +40,13 @@ def evaluate(
         "y_test": y_test,
         "class_names": class_names,
     }
+
+
+def save_model(model: SVC, path: str | Path) -> None:
+    """Persist a fitted SVC to disk using joblib."""
+    joblib.dump(model, path)
+
+
+def load_model(path: str | Path) -> SVC:
+    """Load a previously saved SVC from disk."""
+    return joblib.load(path)

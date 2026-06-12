@@ -3,8 +3,7 @@ import cv2
 from pathlib import Path
 from typing import Optional
 
-
-DATA_ROOT = Path("data/caltech-101/101_ObjectCategories")
+from src.constants import DATA_ROOT
 
 
 def list_classes(root: Path = DATA_ROOT) -> list[str]:
