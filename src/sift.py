@@ -101,7 +101,7 @@ class SIFT:
         """
         image = image.astype(np.float32) / 255.0
 
-        # Upsample 2× (same as OpenCV): octave 0 operates on the doubled image.
+        # Upsample 2× (as in paper): octave 0 operates on the doubled image.
         # After upsampling, the effective camera blur doubles to 2*_ASSUMED_BLUR.
         h, w = image.shape[:2]
         base = cv2.resize(image, (2 * w, 2 * h), interpolation=cv2.INTER_LINEAR)
