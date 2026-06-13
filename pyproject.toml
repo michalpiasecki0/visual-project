@@ -1,0 +1,13 @@
+[project]
+name = "visual-recognition-final"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "opencv-python",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+    "jupyterlab",
+    "ruff>=0.15.17",
+]
