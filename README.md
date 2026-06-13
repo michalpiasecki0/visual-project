@@ -9,6 +9,7 @@ Image classification on the Caltech-101 dataset using a classic Bag-of-Features 
 - `src/` — code for whole pipeline; notably `sift.py` (SIFT keypoint extraction, with both OpenCV and a custom implementation) and `bof.py` (Bag-of-Features encoding via k-means visual vocabulary).
 - `data` - place for calltech dataset, personal dataset with five images for sift testing is already there under `data/falcon`
 ## Running
+If one wants to reproduce results presented in `final.ipynb` follow these steps:
 
 1. **Install uv** (if not already installed):
    ```bash
