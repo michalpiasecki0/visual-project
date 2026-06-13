@@ -62,9 +62,7 @@ class SIFT:
     # OpenCV path (grade 3.0)
     # ------------------------------------------------------------------
 
-    def _extract_opencv(
-        self, image: np.ndarray
-    ) -> tuple[list[Keypoint], np.ndarray]:
+    def _extract_opencv(self, image: np.ndarray) -> tuple[list[Keypoint], np.ndarray]:
         detector = cv2.SIFT_create()
         cv_kps, descriptors = detector.detectAndCompute(image, None)
 
@@ -81,9 +79,7 @@ class SIFT:
     # Custom path (grade 4.0)
     # ------------------------------------------------------------------
 
-    def _extract_custom(
-        self, image: np.ndarray
-    ) -> tuple[list[Keypoint], np.ndarray]:
+    def _extract_custom(self, image: np.ndarray) -> tuple[list[Keypoint], np.ndarray]:
         gaussian_pyramid, dog_pyramid = self._build_scale_space(image)
         candidates = self._detect_extrema(dog_pyramid)
         keypoints = self._localize_keypoints(candidates, dog_pyramid)
@@ -111,12 +107,12 @@ class SIFT:
         base = cv2.resize(image, (2 * w, 2 * h), interpolation=cv2.INTER_LINEAR)
 
         # Blur to reach sigma_0 from the (now doubled) assumed camera blur
-        sigma_diff = np.sqrt(max(_SIGMA_0 ** 2 - (2 * _ASSUMED_BLUR) ** 2, 0.01))
+        sigma_diff = np.sqrt(max(_SIGMA_0**2 - (2 * _ASSUMED_BLUR) ** 2, 0.01))
         base = cv2.GaussianBlur(base, (0, 0), sigmaX=sigma_diff)
 
         # Incremental sigmas within an octave: sigma_0, k*sigma_0, k^2*sigma_0, ...
         k = 2.0 ** (1.0 / _N_SCALES)
-        sigmas = [_SIGMA_0 * (k ** i) for i in range(_N_SCALES + 3)]
+        sigmas = [_SIGMA_0 * (k**i) for i in range(_N_SCALES + 3)]
 
         gaussian_pyramid, dog_pyramid = [], []
         octave_base = base
@@ -134,14 +130,19 @@ class SIFT:
 
             gaussian_pyramid.append(octave_imgs)
             dog_pyramid.append(
-                [octave_imgs[i + 1] - octave_imgs[i] for i in range(len(octave_imgs) - 1)]
+                [
+                    octave_imgs[i + 1] - octave_imgs[i]
+                    for i in range(len(octave_imgs) - 1)
+                ]
             )
 
             # Downsample the image at index _N_SCALES to seed next octave
             # (it has sigma = 2*sigma_0, so halving its size gives sigma_0 again)
             seed = octave_imgs[_N_SCALES]
             next_h, next_w = seed.shape[0] // 2, seed.shape[1] // 2
-            octave_base = cv2.resize(seed, (next_w, next_h), interpolation=cv2.INTER_NEAREST)
+            octave_base = cv2.resize(
+                seed, (next_w, next_h), interpolation=cv2.INTER_NEAREST
+            )
 
         return gaussian_pyramid, dog_pyramid
 
@@ -237,20 +238,18 @@ class SIFT:
                 dyy = curr[r + 1, c] + curr[r - 1, c] - 2 * curr[r, c]
                 dss = next_[r, c] + prev[r, c] - 2 * curr[r, c]
                 dxy = 0.25 * (
-                    curr[r + 1, c + 1] - curr[r + 1, c - 1]
-                    - curr[r - 1, c + 1] + curr[r - 1, c - 1]
+                    curr[r + 1, c + 1]
+                    - curr[r + 1, c - 1]
+                    - curr[r - 1, c + 1]
+                    + curr[r - 1, c - 1]
                 )
                 dxs = 0.25 * (
-                    next_[r, c + 1] - next_[r, c - 1]
-                    - prev[r, c + 1] + prev[r, c - 1]
+                    next_[r, c + 1] - next_[r, c - 1] - prev[r, c + 1] + prev[r, c - 1]
                 )
                 dys = 0.25 * (
-                    next_[r + 1, c] - next_[r - 1, c]
-                    - prev[r + 1, c] + prev[r - 1, c]
+                    next_[r + 1, c] - next_[r - 1, c] - prev[r + 1, c] + prev[r - 1, c]
                 )
-                H = np.array(
-                    [[dxx, dxy, dxs], [dxy, dyy, dys], [dxs, dys, dss]]
-                )
+                H = np.array([[dxx, dxy, dxs], [dxy, dyy, dys], [dxs, dys, dss]])
 
                 try:
                     offset = -np.linalg.inv(H) @ g
@@ -289,12 +288,14 @@ class SIFT:
             dxx = curr[r, c + 1] + curr[r, c - 1] - 2 * curr[r, c]
             dyy = curr[r + 1, c] + curr[r - 1, c] - 2 * curr[r, c]
             dxy = 0.25 * (
-                curr[r + 1, c + 1] - curr[r + 1, c - 1]
-                - curr[r - 1, c + 1] + curr[r - 1, c - 1]
+                curr[r + 1, c + 1]
+                - curr[r + 1, c - 1]
+                - curr[r - 1, c + 1]
+                + curr[r - 1, c - 1]
             )
             tr = dxx + dyy
-            det = dxx * dyy - dxy ** 2
-            if det <= 0 or tr ** 2 / det >= edge_thresh:
+            det = dxx * dyy - dxy**2
+            if det <= 0 or tr**2 / det >= edge_thresh:
                 continue
 
             # Convert position back to original image coordinates
@@ -303,8 +304,14 @@ class SIFT:
             sigma = _SIGMA_0 * (k ** (s + float(offset[2]))) * scale_factor
 
             keypoints.append(
-                Keypoint(x=x_kp, y=y_kp, scale=sigma, orientation=0.0,
-                         octave=oct_idx, scale_idx=s)
+                Keypoint(
+                    x=x_kp,
+                    y=y_kp,
+                    scale=sigma,
+                    orientation=0.0,
+                    octave=oct_idx,
+                    scale_idx=s,
+                )
             )
 
         return keypoints
@@ -377,15 +384,26 @@ class SIFT:
                 prev_v = histogram[(b - 1) % N_BINS]
                 next_v = histogram[(b + 1) % N_BINS]
                 # Must be a local maximum AND above the 80 % threshold
-                if histogram[b] < 0.8 * peak or histogram[b] <= prev_v or histogram[b] <= next_v:
+                if (
+                    histogram[b] < 0.8 * peak
+                    or histogram[b] <= prev_v
+                    or histogram[b] <= next_v
+                ):
                     continue
                 denom = prev_v - 2 * histogram[b] + next_v
-                refined = b + (0.5 * (prev_v - next_v) / denom if abs(denom) > 1e-9 else 0)
+                refined = b + (
+                    0.5 * (prev_v - next_v) / denom if abs(denom) > 1e-9 else 0
+                )
                 orientation = (refined * 360.0 / N_BINS) % 360.0
                 result.append(
-                    Keypoint(x=kp.x, y=kp.y, scale=kp.scale,
-                             orientation=orientation,
-                             octave=kp.octave, scale_idx=kp.scale_idx)
+                    Keypoint(
+                        x=kp.x,
+                        y=kp.y,
+                        scale=kp.scale,
+                        orientation=orientation,
+                        octave=kp.octave,
+                        scale_idx=kp.scale_idx,
+                    )
                 )
 
         return result
@@ -403,9 +421,9 @@ class SIFT:
 
         Returns array of shape (N, 128), L2-normalised and clipped.
         """
-        N_HIST = 4      # 4×4 histogram grid
-        N_ORI = 8       # 8 orientation bins per cell
-        MAX_VAL = 0.2   # clipping threshold after first normalisation
+        N_HIST = 4  # 4×4 histogram grid
+        N_ORI = 8  # 8 orientation bins per cell
+        MAX_VAL = 0.2  # clipping threshold after first normalisation
         DESC_SIZE = N_HIST * N_HIST * N_ORI  # 128
 
         descriptors = []
@@ -449,7 +467,7 @@ class SIFT:
             dy = yy - y
 
             # Rotate offsets into keypoint frame
-            xi = dx * cos_a + dy * sin_a   # column direction
+            xi = dx * cos_a + dy * sin_a  # column direction
             yi = -dx * sin_a + dy * cos_a  # row direction
 
             # Continuous bin coordinates in descriptor grid
@@ -458,7 +476,7 @@ class SIFT:
             o_hist = ((angle - kp.orientation) % 360) * N_ORI / 360.0  # [0, N_ORI)
 
             # Gaussian weight (sigma = half descriptor width in cell units)
-            weight = np.exp(-(xi ** 2 + yi ** 2) / (2 * (cell_width * half) ** 2))
+            weight = np.exp(-(xi**2 + yi**2) / (2 * (cell_width * half) ** 2))
             weighted_mag = (mag * weight).ravel().astype(np.float64)
 
             r_hist = r_hist.ravel()

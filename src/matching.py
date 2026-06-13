@@ -15,10 +15,10 @@ def match_descriptors(
         return []
 
     # Squared L2 distances: ||a-b||^2 = ||a||^2 + ||b||^2 - 2 a·b
-    d1_sq = np.sum(desc1 ** 2, axis=1, keepdims=True)   # (N, 1)
-    d2_sq = np.sum(desc2 ** 2, axis=1, keepdims=True)   # (M, 1)
-    dists = d1_sq + d2_sq.T - 2 * (desc1 @ desc2.T)     # (N, M)
-    dists = np.maximum(dists, 0.0)                       # numerical guard
+    d1_sq = np.sum(desc1**2, axis=1, keepdims=True)  # (N, 1)
+    d2_sq = np.sum(desc2**2, axis=1, keepdims=True)  # (M, 1)
+    dists = d1_sq + d2_sq.T - 2 * (desc1 @ desc2.T)  # (N, M)
+    dists = np.maximum(dists, 0.0)  # numerical guard
 
     # For each descriptor in desc1 find the two closest in desc2
     sorted_idx = np.argpartition(dists, kth=min(1, dists.shape[1] - 1), axis=1)
